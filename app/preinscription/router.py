@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
@@ -65,3 +65,25 @@ def rejeter_preinscription(
     db: Session = Depends(get_db)
 ):
     return service.rejeter_preinscription(preinscription_id, db)
+
+@router.post("/simuler-succes/{reference}")
+def simuler_succes_preinscription(
+    reference: str,
+    db: Session = Depends(get_db)
+):
+    from app.models.preinscription import Preinscription
+    from app.models.paiement import PaiementStatut
+    from datetime import datetime, timezone
+    preinscription = db.query(Preinscription).filter(
+        Preinscription.reference_interne == reference
+    ).first()
+    if not preinscription:
+        raise HTTPException(status_code=404, detail="Pré-inscription introuvable")
+    preinscription.statut = PaiementStatut.valide
+    preinscription.paye_le = datetime.now(timezone.utc)
+    db.commit()
+    return {
+        "message": "Pré-inscription simulée comme validée",
+        "reference": reference,
+        "statut": "valide"
+    }

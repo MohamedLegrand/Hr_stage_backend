@@ -20,17 +20,7 @@ os.makedirs("uploads/documents", exist_ok=True)
 
 app = FastAPI(title="Hr Stage API", version="1.0.0")
 
-# Middleware CORS optimisé
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
-    max_age=3600,
-)
-
-# Middleware pour le monitoring des performances
+# Middleware de monitoring — défini EN PREMIER pour qu'il soit enveloppé par CORS
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
     start_time = time.time()
@@ -44,6 +34,17 @@ async def add_process_time_header(request: Request, call_next):
     except Exception as e:
         logger.error(f"Error processing request: {str(e)}")
         return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+
+# CORS — ajouté EN DERNIER pour être le middleware le plus externe
+# Ainsi ses headers sont toujours présents, même sur les réponses d'erreur
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+    allow_headers=["*"],
+    max_age=3600,
+)
 
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 

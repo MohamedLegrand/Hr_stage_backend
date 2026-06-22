@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
@@ -49,3 +49,24 @@ def liste_paiements(
     db: Session = Depends(get_db)
 ):
     return service.get_liste_paiements(db)
+
+@router.post("/simuler-succes/{reference}")
+def simuler_succes_paiement(
+    reference: str,
+    db: Session = Depends(get_db)
+):
+    from app.models.paiement import Paiement, PaiementStatut
+    from datetime import datetime, timezone
+    paiement = db.query(Paiement).filter(
+        Paiement.reference_interne == reference
+    ).first()
+    if not paiement:
+        raise HTTPException(status_code=404, detail="Paiement introuvable")
+    paiement.statut = PaiementStatut.valide
+    paiement.paye_le = datetime.now(timezone.utc)
+    db.commit()
+    return {
+        "message": "Paiement simulé comme validé",
+        "reference": reference,
+        "statut": "valide"
+    }

@@ -62,6 +62,7 @@ async def initier_paiement(
             user_id=user_id,
             montant=settings.MONTANT_STAGE,
             reference_interne=reference,
+            agregateur=operateur,
             operateur=operateur,
             telephone=telephone,
             statut=PaiementStatut.en_attente
@@ -90,19 +91,32 @@ async def initier_paiement(
         }
     }
 
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            f"{settings.HRSKILLS_PAY_BASE_URL}/api/v1/payin/mobile-money",
-            json=payload,
-            headers=get_headers(idempotency_key)
-        )
-        data = response.json()
+    # SIMULATION SANDBOX — à retirer quand api.hrskillspay.com sera accessible
+    data = {
+        "success": True,
+        "transaction_id": f"txn_sim_{uuid.uuid4().hex[:10]}",
+        "status": "PENDING"
+    }
 
-    if not data.get("success"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Erreur HR-Skills Pay : {data.get('message', 'Erreur inconnue')}"
-        )
+    # Bloc réel — décommenter quand l'API sera accessible :
+    # try:
+    #     async with httpx.AsyncClient(timeout=15) as client:
+    #         response = await client.post(
+    #             f"{settings.HRSKILLS_PAY_BASE_URL}/api/v1/payin/mobile-money",
+    #             json=payload,
+    #             headers=get_headers(idempotency_key)
+    #         )
+    #         data = response.json()
+    # except (httpx.ConnectError, httpx.TimeoutException):
+    #     raise HTTPException(
+    #         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+    #         detail="Service de paiement temporairement indisponible. Réessayez dans quelques instants."
+    #     )
+    # if not data.get("success"):
+    #     raise HTTPException(
+    #         status_code=status.HTTP_400_BAD_REQUEST,
+    #         detail=f"Erreur HR-Skills Pay : {data.get('message', 'Erreur inconnue')}"
+    #     )
 
     paiement.transaction_id = data.get("transaction_id")
     db.commit()

@@ -15,6 +15,8 @@ class PaiementOut(BaseModel):
     montant: Decimal
     reference_interne: str
     transaction_id: Optional[str] = None
+    agregateur: Optional[str] = None
+    reference_agregateur: Optional[str] = None
     operateur: Optional[str] = None
     telephone: Optional[str] = None
     statut: PaiementStatut

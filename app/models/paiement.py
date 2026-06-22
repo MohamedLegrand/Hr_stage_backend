@@ -22,6 +22,8 @@ class Paiement(Base):
     transaction_id = Column(String(100), nullable=True)
     operateur = Column(String(50), nullable=True)
     telephone = Column(String(20), nullable=True)
+    agregateur = Column(String(50), nullable=False)
+    reference_agregateur = Column(String(100), nullable=True)
     statut = Column(SAEnum(PaiementStatut), nullable=False, default=PaiementStatut.en_attente)
     webhook_data = Column(JSONB, nullable=True)
     paye_le = Column(DateTime(timezone=True), nullable=True)
