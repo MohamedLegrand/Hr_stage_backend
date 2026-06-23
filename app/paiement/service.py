@@ -171,17 +171,8 @@ def traiter_webhook(raw_body: bytes, signature: str, data: dict, db: Session) ->
     return {"message": "Webhook traité avec succès"}
 
 
-def get_statut_paiement(user_id: str, db: Session) -> Paiement:
-    paiement = db.query(Paiement).filter(
-        Paiement.user_id == user_id
-    ).first()
-
-    if not paiement:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucun paiement trouvé"
-        )
-    return paiement
+def get_statut_paiement(user_id: str, db: Session):
+    return db.query(Paiement).filter(Paiement.user_id == user_id).first()
 
 
 def get_liste_paiements(db: Session) -> list:

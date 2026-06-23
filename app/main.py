@@ -11,6 +11,7 @@ from app.paiement.router import router as paiement_router
 from app.preinscription.router import router as preinscription_router
 from app.stagiaire.router import router as stagiaire_router
 from app.admin.router import router as admin_router
+from app.messages.router import router as messages_router
 
 # Configuration des logs
 logging.basicConfig(level=logging.INFO)
@@ -54,6 +55,7 @@ app.include_router(documents_router, prefix="/documents", tags=["Documents"])
 app.include_router(paiement_router, prefix="/paiement", tags=["Paiement"])
 app.include_router(preinscription_router, prefix="/preinscription", tags=["Préinscription"])
 app.include_router(admin_router, prefix="/admin", tags=["Admin"])
+app.include_router(messages_router, prefix="/messages", tags=["Messages"])
 
 @app.get("/")
 def root():

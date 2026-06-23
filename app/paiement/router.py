@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from app.core.database import get_db
 from app.auth.dependencies import get_current_user, get_current_admin
 from app.models.user import User
@@ -29,7 +29,7 @@ async def initier_paiement(
         db
     )
 
-@router.get("/statut", response_model=PaiementOut)
+@router.get("/statut", response_model=Optional[PaiementOut])
 def statut_paiement(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
